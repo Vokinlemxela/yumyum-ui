@@ -160,3 +160,18 @@ it('wraps Tab around enabled controls and holds focus on the title when there ar
     rects.mockRestore();
   }
 });
+
+it('renders an interactive title action in header order without including it in the dialog name', () => {
+  render(
+    <Dialog open title="Protect archive" titleAction={<button type="button">Range help</button>} onClose={() => {}}>
+      <input aria-label="Reason" />
+    </Dialog>,
+  );
+  const dialog = screen.getByRole('dialog', { name: 'Protect archive', exact: true });
+  const heading = within(dialog).getByRole('heading', { name: 'Protect archive', exact: true });
+  const action = within(dialog).getByRole('button', { name: 'Range help' });
+  const close = within(dialog).getByRole('button', { name: 'Close' });
+  expect(heading.contains(action)).toBe(false);
+  expect(heading.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

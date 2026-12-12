@@ -1,6 +1,6 @@
 "use client";
 
-export { Badge, Button, Checkbox, Dialog, Field, HelpTooltip, Input, Select, Slider, Spinner, TextArea, Toggle } from './primitives.js';
+export { Badge, Button, Checkbox, Dialog, Field, HelpTooltip, Input, Select, Slider, Spinner, TextArea, Toggle, Tooltip } from './primitives.js';
 export type {
   BadgeProps,
   ButtonProps,
@@ -16,6 +16,8 @@ export type {
   SpinnerProps,
   TextAreaProps,
   ToggleProps,
+  TooltipProps,
+  TooltipTriggerProps,
 } from './primitives.js';
 
 export { YumYumPlayerView } from './player.js';

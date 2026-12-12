@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Primitives** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`. Themeable via CSS variables; styles are
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`. Themeable via CSS variables; styles are
   **auto-injected** (no CSS import, no bundler config).
 - **`<YumYumPlayerView>`** — full player chrome (timeline scrubber, volume,
   playback speed, autoplay/loop, Picture-in-Picture, fullscreen, hotkeys),
@@ -368,6 +368,23 @@ viewport widths and is linked to the button through `aria-describedby`.
 Use `className` on the wrapper for layout. For clipping ancestors, the
 component uses the browser's Popover API when available.
 
+### `Tooltip`
+
+Wrap an existing button by passing the supplied `ref` and `aria-describedby`
+to it. Keep its accessible name and action on the button. `describedBy` can
+preserve its previous description IDs. Hover or focus shows the tooltip.
+Escape dismisses it while focus stays on the button.
+
+```tsx
+<Tooltip text="Save a JPEG snapshot">
+  {trigger => <Button {...trigger} aria-label="Snapshot" onClick={save}>▣</Button>}
+</Tooltip>
+```
+
+`Input` and `Button` forward `ref` to the native element in React 18 and 19.
+`Dialog` accepts `titleAction` alongside its heading, before the close button.
+The heading alone supplies the dialog's accessible name.
+
 ---
 
 ## `<YumYumPlayerView>`
@@ -477,12 +494,12 @@ The package ships ESM. In Node 18, use `import` or dynamic `import()`. A CommonJ
 
 ```ts
 // Components
-Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip,
+Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
 YumYumPlayerView
 
 // Types
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
-SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps,
+SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 

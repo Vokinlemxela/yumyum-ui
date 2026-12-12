@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Примитивы** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`. Темизируются через CSS-переменные; стили
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`. Темизируются через CSS-переменные; стили
   **вставляются сами** (не нужно импортировать CSS или настраивать сборщик).
 - **`<YumYumPlayerView>`** — полный хром плеера (таймлайн-скраббер, громкость,
   скорость, автоплей/повтор, Picture-in-Picture, fullscreen, хоткеи),
@@ -366,6 +366,23 @@ import { HelpTooltip } from '@yumyum-player/ui/primitives';
 задаёт класс обёртки для компоновки. В браузерах с Popover API подсказка
 показывается поверх карточек, обрезающих содержимое.
 
+### `Tooltip`
+
+Передайте существующей кнопке полученные `ref` и `aria-describedby`.
+Имя и действие остаются у кнопки. Через `describedBy` можно сохранить ID
+ранее связанных описаний. Наведение и фокус показывают подсказку.
+Escape закрывает её и сохраняет фокус на кнопке.
+
+```tsx
+<Tooltip text="Сохранить снимок в JPEG">
+  {trigger => <Button {...trigger} aria-label="Снимок" onClick={save}>▣</Button>}
+</Tooltip>
+```
+
+`Input` и `Button` передают `ref` нативному элементу в React 18 и 19.
+`Dialog` принимает `titleAction` рядом с заголовком перед кнопкой закрытия.
+Доступное имя диалога берётся из заголовка.
+
 ---
 
 ## `<YumYumPlayerView>`
@@ -474,12 +491,12 @@ interface PlayerHandle {
 
 ```ts
 // Компоненты
-Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip,
+Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
 YumYumPlayerView
 
 // Типы
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
-SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps,
+SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 

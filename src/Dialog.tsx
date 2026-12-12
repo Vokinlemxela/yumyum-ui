@@ -10,6 +10,7 @@ export interface DialogProps {
   open: boolean;
   onClose: (reason: DialogCloseReason) => void;
   title: string;
+  titleAction?: React.ReactNode;
   description?: string;
   children: React.ReactNode;
   className?: string;
@@ -25,6 +26,7 @@ export function Dialog({
   open,
   onClose,
   title,
+  titleAction,
   description,
   children,
   className = '',
@@ -124,6 +126,7 @@ export function Dialog({
       <div className="yyp-dialog-content">
         <header className="yyp-dialog-header">
           <h2 ref={titleRef} id={titleId} tabIndex={-1}>{title}</h2>
+          {titleAction != null && <span className="yyp-dialog-title-action">{titleAction}</span>}
           <button
             type="button"
             className="yyp-btn yyp-btn-ghost yyp-dialog-close"

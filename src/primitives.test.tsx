@@ -92,3 +92,18 @@ it('installs the default theme stylesheet once when it is absent', () => {
   expect(styles).toHaveLength(1);
   expect(styles[0].textContent).toBe(primitivesCss);
 });
+
+it('forwards Input and Button refs to the actual controls', () => {
+  const input = { current: null as HTMLInputElement | null };
+  const button = { current: null as HTMLButtonElement | null };
+  const view = render(<><Input ref={input} aria-label="Reason" /><Button ref={button}>Save</Button></>);
+  expect(input.current).toBe(screen.getByRole('textbox', { name: 'Reason' }));
+  expect(button.current).toBe(screen.getByRole('button', { name: 'Save' }));
+  input.current!.focus();
+  expect(document.activeElement).toBe(input.current);
+  button.current!.focus();
+  expect(document.activeElement).toBe(button.current);
+  view.unmount();
+  expect(input.current).toBeNull();
+  expect(button.current).toBeNull();
+});

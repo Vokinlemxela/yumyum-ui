@@ -7,6 +7,8 @@ export { Dialog } from './Dialog.js';
 export type { DialogCloseReason, DialogProps } from './Dialog.js';
 export { HelpTooltip } from './HelpTooltip.js';
 export type { HelpTooltipProps } from './HelpTooltip.js';
+export { Tooltip } from './Tooltip.js';
+export type { TooltipProps, TooltipTriggerProps } from './Tooltip.js';
 
 // ==================== PREMIUM BADGE ====================
 export interface BadgeProps {
@@ -36,7 +38,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   loading?: boolean;
 }
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button({
   children,
   active,
   variant = 'default',
@@ -45,7 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
   className = '',
   disabled,
   ...props
-}) => {
+}, ref) {
   useEffect(() => {
     ensureStyles();
   }, []);
@@ -59,6 +61,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      ref={ref}
       className={`yyp-btn ${variantClass} ${sizeClass} ${loading ? 'yyp-btn-loading' : ''} ${className}`}
       aria-pressed={active}
       aria-busy={loading || undefined}
@@ -69,7 +72,7 @@ export const Button: React.FC<ButtonProps> = ({
       {children}
     </button>
   );
-};
+});
 
 // ==================== SLIDER (VOLUME / TIMELINE) ====================
 export interface SliderProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby'> {
@@ -227,7 +230,9 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   error?: boolean;
 }
 
-export const Input: React.FC<InputProps> = ({ className = '', error, type, ...props }) => {
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input({
+  className = '', error, type, ...props
+}, ref) {
   useEffect(() => {
     ensureStyles();
   }, []);
@@ -239,13 +244,14 @@ export const Input: React.FC<InputProps> = ({ className = '', error, type, ...pr
 
   return (
     <input
+      ref={ref}
       type={type}
       className={`${base} ${className}`}
       aria-invalid={error || undefined}
       {...props}
     />
   );
-};
+});
 
 // ==================== CHECKBOX PRIMITIVE ====================
 export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {}
