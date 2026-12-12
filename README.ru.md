@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Примитивы** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`. Темизируются через CSS-переменные; стили
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`. Темизируются через CSS-переменные; стили
   **вставляются сами** (не нужно импортировать CSS или настраивать сборщик).
 - **`<YumYumPlayerView>`** — полный хром плеера (таймлайн-скраббер, громкость,
   скорость, автоплей/повтор, Picture-in-Picture, fullscreen, хоткеи),
@@ -383,6 +383,49 @@ Escape закрывает её и сохраняет фокус на кнопк�
 `Dialog` принимает `titleAction` рядом с заголовком перед кнопкой закрытия.
 Доступное имя диалога берётся из заголовка.
 
+### `Tabs` и `SegmentedControl`
+
+Управляйте выбором через `value` и `onChange`, задайте локализованное
+имя группы в `label`. У `Tabs` элементы `items` содержат
+`{ value, label, content, disabled? }`. Каждая вкладка связана с панелью,
+содержимое монтируется только у активной. Стрелки влево и вправо, Home
+и End перемещают фокус и активируют вкладку. У `SegmentedControl`
+варианты `options` имеют вид `{ value, label, disabled? }`. Это группа
+с одним выбором. Стрелки по обеим осям, Home и End переводят выбор
+и фокус между доступными сегментами.
+
+### `Popover`
+
+Управляйте открытием через `open` и `onOpenChange`, имя панели передайте
+в `label`. Раскройте свойства из `trigger` на кнопке. Для `align`
+доступны `start`, `center` и `end`. Начальный фокус получает элемент
+из `initialFocusRef` или первый доступный контрол панели. Закрытие
+по Escape возвращает фокус на кнопку. Причины запроса `onOpenChange`
+включают `trigger`, `escape`, `outside` и `focus-out`.
+
+```tsx
+<Popover open={open} onOpenChange={setOpen} label="Фильтры"
+  trigger={trigger => <Button {...trigger}>Фильтры</Button>}>
+  <Input aria-label="Фильтр по имени" />
+</Popover>
+```
+
+### `Combobox`
+
+Передайте `label`, `value` (`string | null`), `onChange` и `options`.
+У варианта есть уникальное `value`, подпись `label` и необязательные
+`keywords` и `disabled`. Поиск учитывает подпись, значение и ключевые
+слова без учёта регистра. `locale` задаёт правила регистра, `placeholder`
+и `emptyText` — локализованный текст. Стрелки перемещают выделение,
+оставляя фокус в поле. Enter подтверждает активный результат, Escape
+возвращает выбранное ранее значение.
+
+```tsx
+<Combobox label="Устройство" value={device} onChange={setDevice}
+  options={[{ value: 'front', label: 'Главный вход', keywords: '10.0.0.1' }]}
+  emptyText="Устройства не найдены" />
+```
+
 ---
 
 ## `<YumYumPlayerView>`
@@ -492,11 +535,13 @@ interface PlayerHandle {
 ```ts
 // Компоненты
 Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
-YumYumPlayerView
+Tabs, SegmentedControl, Popover, Combobox, YumYumPlayerView
 
 // Типы
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
 SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
+TabItem, TabsProps, SegmentedOption, SegmentedControlProps, PopoverProps,
+PopoverChangeReason, PopoverTriggerProps, ComboboxOption, ComboboxProps,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 

@@ -9,6 +9,12 @@ export { HelpTooltip } from './HelpTooltip.js';
 export type { HelpTooltipProps } from './HelpTooltip.js';
 export { Tooltip } from './Tooltip.js';
 export type { TooltipProps, TooltipTriggerProps } from './Tooltip.js';
+export { Tabs, SegmentedControl } from './Choices.js';
+export type { TabsProps, TabItem, SegmentedControlProps, SegmentedOption } from './Choices.js';
+export { Popover } from './Popover.js';
+export type { PopoverChangeReason, PopoverProps, PopoverTriggerProps } from './Popover.js';
+export { Combobox } from './Combobox.js';
+export type { ComboboxOption, ComboboxProps } from './Combobox.js';
 
 // ==================== PREMIUM BADGE ====================
 export interface BadgeProps {

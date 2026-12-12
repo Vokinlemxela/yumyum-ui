@@ -26,7 +26,7 @@ export function mountFloating(
     const height = Math.max(0, (viewport?.height ?? view.document.documentElement.clientHeight) - 2 * VIEWPORT_MARGIN);
     const rect = anchor.getBoundingClientRect();
 
-    panel.style.setProperty('--yyp-help-available-width', `${width}px`);
+    panel.style.setProperty('--yyp-floating-width', `${width}px`);
     if (matchWidth) panel.style.minWidth = `${Math.min(width, rect.width)}px`;
     const below = top + height - rect.bottom - gap;
     const above = rect.top - top - gap;

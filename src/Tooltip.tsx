@@ -36,6 +36,11 @@ export function TooltipAnchor({
     triggerRef.current = element;
   }, []);
 
+  const dismiss = useCallback(() => {
+    setPinned(false);
+    setDismissed(true);
+  }, []);
+
   useEffect(ensureStyles, []);
 
   useEffect(() => {
@@ -46,10 +51,6 @@ export function TooltipAnchor({
 
     const document = tooltip.ownerDocument;
     const unmountFloating = mountFloating(trigger, tooltip, 'center');
-    const dismiss = () => {
-      setPinned(false);
-      setDismissed(true);
-    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -66,12 +67,18 @@ export function TooltipAnchor({
       document.removeEventListener('pointerdown', onPointerDown, true);
       unmountFloating();
     };
-  }, [open]);
+  }, [open, dismiss]);
 
   return (
     <span
       ref={containerRef}
       className={className}
+      onKeyDown={event => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault();
+          dismiss();
+        }
+      }}
       onPointerEnter={event => {
         if (event.pointerType === 'touch') return;
         setHovered(true);

@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Primitives** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`. Themeable via CSS variables; styles are
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`. Themeable via CSS variables; styles are
   **auto-injected** (no CSS import, no bundler config).
 - **`<YumYumPlayerView>`** — full player chrome (timeline scrubber, volume,
   playback speed, autoplay/loop, Picture-in-Picture, fullscreen, hotkeys),
@@ -385,6 +385,48 @@ Escape dismisses it while focus stays on the button.
 `Dialog` accepts `titleAction` alongside its heading, before the close button.
 The heading alone supplies the dialog's accessible name.
 
+### `Tabs` and `SegmentedControl`
+
+Use controlled `value` and `onChange` with a localized group `label`.
+`Tabs.items` accepts `{ value, label, content, disabled? }` and links each
+tab to its panel. Only the active panel mounts its content. Horizontal
+arrows plus Home and End move focus and activate a tab. `SegmentedControl`
+takes `options` with `{ value, label, disabled? }` and uses radio group
+semantics. Both arrow axes, Home and End move selection and focus between
+enabled options.
+
+### `Popover`
+
+Use `open`, `onOpenChange` and a localized panel `label`. Apply the props
+provided by `trigger` to its button. `align` accepts `start`, `center` and
+`end`. Focus starts at `initialFocusRef` or the panel's first tab stop.
+Escape, a pointer press outside and focus leaving the popup request closure
+with reasons `escape`, `outside` and `focus-out`. The trigger reports
+`trigger` and Escape restores focus to it.
+
+```tsx
+<Popover open={open} onOpenChange={setOpen} label="Filters"
+  trigger={trigger => <Button {...trigger}>Filters</Button>}>
+  <Input aria-label="Filter by name" />
+</Popover>
+```
+
+### `Combobox`
+
+Use `label`, `value` (`string | null`), `onChange` and `options`.
+Each option has a unique `value`, a `label` and optional `keywords`
+and `disabled`. Typing searches the label, value and keywords with
+case-insensitive matching. Pass `locale` for locale-specific casing,
+`placeholder` and `emptyText` for localized copy. Arrow keys navigate
+results with focus in the field. Enter commits the active option and
+Escape restores the committed value.
+
+```tsx
+<Combobox label="Device" value={device} onChange={setDevice}
+  options={[{ value: 'front', label: 'Front entrance', keywords: '10.0.0.1' }]}
+  emptyText="No matching devices" />
+```
+
 ---
 
 ## `<YumYumPlayerView>`
@@ -495,11 +537,13 @@ The package ships ESM. In Node 18, use `import` or dynamic `import()`. A CommonJ
 ```ts
 // Components
 Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
-YumYumPlayerView
+Tabs, SegmentedControl, Popover, Combobox, YumYumPlayerView
 
 // Types
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
 SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
+TabItem, TabsProps, SegmentedOption, SegmentedControlProps, PopoverProps,
+PopoverChangeReason, PopoverTriggerProps, ComboboxOption, ComboboxProps,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 
