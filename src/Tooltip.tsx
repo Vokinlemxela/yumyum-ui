@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement, type RefCallback } from 'react';
+import { registerEscapeLayer } from './escapeLayers.js';
 import { ensureStyles } from './ensurePrimitivesStyles.js';
 import { mountFloating } from './floating.js';
 
@@ -32,14 +33,19 @@ export function TooltipAnchor({
   const [pinned, setPinned] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const open = !dismissed && (hovered || focused || pinned);
-  const setTrigger: RefCallback<HTMLElement> = useCallback(element => {
-    triggerRef.current = element;
-  }, []);
-
   const dismiss = useCallback(() => {
     setPinned(false);
     setDismissed(true);
   }, []);
+  const resetTriggerState = useCallback(() => {
+    setHovered(false);
+    setFocused(false);
+    dismiss();
+  }, [dismiss]);
+  const setTrigger: RefCallback<HTMLElement> = useCallback(element => {
+    if (triggerRef.current && !element) resetTriggerState();
+    triggerRef.current = element;
+  }, [resetTriggerState]);
 
   useEffect(ensureStyles, []);
 
@@ -51,34 +57,28 @@ export function TooltipAnchor({
 
     const document = tooltip.ownerDocument;
     const unmountFloating = mountFloating(trigger, tooltip, 'center');
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      dismiss();
-    };
+    const unregisterEscape = registerEscapeLayer(tooltip, dismiss);
+    const observer = new MutationObserver(() => {
+      if (trigger.matches(':disabled')) resetTriggerState();
+    });
+    observer.observe(trigger, { attributes: true, attributeFilter: ['disabled'] });
     const onPointerDown = (event: PointerEvent) => {
       if (!event.composedPath().includes(container)) dismiss();
     };
 
-    document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      observer.disconnect();
+      unregisterEscape();
       document.removeEventListener('pointerdown', onPointerDown, true);
       unmountFloating();
     };
-  }, [open, dismiss]);
+  }, [open, dismiss, resetTriggerState]);
 
   return (
     <span
       ref={containerRef}
       className={className}
-      onKeyDown={event => {
-        if (open && event.key === 'Escape') {
-          event.preventDefault();
-          dismiss();
-        }
-      }}
       onPointerEnter={event => {
         if (event.pointerType === 'touch') return;
         setHovered(true);

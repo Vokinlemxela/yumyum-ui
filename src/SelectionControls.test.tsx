@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { Button, Combobox, Input, Popover, SegmentedControl, Tabs } from './primitives.js';
+import { Button, Combobox, Input, Popover, SegmentedControl, Tabs, Tooltip } from './primitives.js';
 
 afterEach(cleanup);
 
@@ -110,4 +110,108 @@ it('Combobox searches a 100-option list by keyword and commits an enabled choice
   fireEvent.keyDown(input, { key: 'Escape' });
   expect(input.value).toBe('Камера 99');
   expect(selections).toHaveBeenCalledTimes(1);
+});
+
+it.each(['remove', 'disable'])('clears an active option when updates %s it', change => {
+  const selected = vi.fn();
+  const view = (updated: boolean) => {
+    const options = updated
+      ? change === 'remove' ? choices.slice(1) : [{ ...choices[0], disabled: true }, ...choices.slice(1)]
+      : choices;
+    return <Combobox label="Camera" value={null} onChange={selected} options={options} />;
+  };
+  const { rerender } = render(view(false));
+  const input = screen.getByRole('combobox');
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  expect(screen.getByRole('option', { name: 'First', selected: true }).id)
+    .toBe(input.getAttribute('aria-activedescendant'));
+
+  rerender(view(true));
+  expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+  rerender(view(false));
+  expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(selected).not.toHaveBeenCalled();
+});
+
+it('uses a new controlled value instead of committing a stale search result', () => {
+  const selected = vi.fn();
+  const view = (value: string | null) => (
+    <Combobox label="Camera" value={value} onChange={selected} options={choices} />
+  );
+  const { rerender } = render(view(null));
+  const input = screen.getByRole<HTMLInputElement>('combobox');
+  fireEvent.change(input, { target: { value: 'first' } });
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+
+  rerender(view('last'));
+  expect(input.getAttribute('aria-activedescendant'))
+    .toBe(screen.getByRole('option', { name: 'Last', selected: true }).id);
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(selected.mock.calls).toEqual([['last']]);
+  expect(input.value).toBe('Last');
+});
+
+it('disables an open Combobox without reopening it when reenabled', () => {
+  const selected = vi.fn();
+  const view = (disabled: boolean) => (
+    <Combobox label="Camera" value="last" onChange={selected} options={choices} disabled={disabled} />
+  );
+  const { rerender } = render(view(false));
+  const input = screen.getByRole<HTMLInputElement>('combobox');
+  fireEvent.change(input, { target: { value: 'first' } });
+  expect(screen.getByRole('listbox')).toBeTruthy();
+
+  rerender(view(true));
+  expect(input.disabled).toBe(true);
+  expect(screen.queryByRole('listbox')).toBeNull();
+  rerender(view(false));
+  expect(input.value).toBe('Last');
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(selected).not.toHaveBeenCalled();
+});
+
+it('closes the Combobox search on Tab and leaves native focus navigation enabled', () => {
+  render(<Combobox label="Camera" value="last" onChange={() => {}} options={choices} />);
+  const input = screen.getByRole<HTMLInputElement>('combobox');
+  act(() => input.focus());
+  fireEvent.change(input, { target: { value: 'first' } });
+  expect(screen.getByRole('listbox')).toBeTruthy();
+
+  expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true);
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(input.value).toBe('Last');
+});
+
+it('dismisses one floating layer per Escape, including a tooltip opened from another control', () => {
+  function Example() {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover label="Filters" open={open} onOpenChange={setOpen}
+        trigger={props => <Button {...props}>Open filters</Button>}>
+        <Combobox label="Camera" value={null} onChange={() => {}} options={choices} />
+        <Tooltip text="Save filters">{props => <Button {...props}>Apply</Button>}</Tooltip>
+      </Popover>
+    );
+  }
+  render(<Example />);
+  const trigger = screen.getByRole('button', { name: 'Open filters' });
+  fireEvent.click(trigger);
+  const combo = screen.getByRole('combobox');
+  act(() => combo.focus());
+  fireEvent.keyDown(combo, { key: 'ArrowDown' });
+  fireEvent.pointerOver(screen.getByRole('button', { name: 'Apply' }), { pointerType: 'mouse' });
+  expect(screen.getByRole('tooltip').textContent).toBe('Save filters');
+
+  fireEvent.keyDown(combo, { key: 'Escape' });
+  expect(screen.queryByRole('tooltip')).toBeNull();
+  expect(screen.getByRole('listbox')).toBeTruthy();
+
+  fireEvent.keyDown(combo, { key: 'Escape' });
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(document.activeElement).toBe(combo);
+
+  fireEvent.keyDown(combo, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(trigger);
 });

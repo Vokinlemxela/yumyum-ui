@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, type MouseEventHandler, type ReactElement, type ReactNode, type RefCallback, type RefObject } from 'react';
 import { tabbable } from 'tabbable';
+import { registerEscapeLayer } from './escapeLayers.js';
 import { ensureStyles } from './ensurePrimitivesStyles.js';
 import { mountFloating, type FloatingAlignment } from './floating.js';
 
@@ -53,11 +54,33 @@ export function Popover({
     const wrapper = wrapperRef.current;
     if (!open || !panel || !anchor || !wrapper) return;
     const document = panel.ownerDocument;
+    const view = document.defaultView;
     closeReason.current = null;
     const unmountFloating = mountFloating(anchor, panel, align, { gap: 4 });
+    const unregisterEscape = registerEscapeLayer(panel, () => requestClose('escape'));
     const initial = initialFocusRef?.current;
     if (initial && panel.contains(initial)) initial.focus();
-    if (!panel.contains(document.activeElement)) (tabbable(panel)[0] ?? panel).focus();
+    const focusPanel = () => (tabbable(panel)[0] ?? panel).focus();
+    if (!panel.contains(document.activeElement)) focusPanel();
+
+    // Browsers can clear focus after rendering a focused control disabled or hidden.
+    let recoveryFrame: number | undefined;
+    const recoverFocus = () => {
+      if (recoveryFrame !== undefined) return;
+      recoveryFrame = view?.requestAnimationFrame(() => {
+        recoveryFrame = undefined;
+        if (document.activeElement === document.body && document.hasFocus()
+            && closeReason.current === null) focusPanel();
+      });
+    };
+    const handleFocusOut = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      if (!event.relatedTarget && target.closest(':disabled, [hidden], [inert]')) recoverFocus();
+    };
+    panel.addEventListener('focusout', handleFocusOut);
+    const observer = new MutationObserver(recoverFocus);
+    observer.observe(panel, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'inert'] });
 
     const dismissOutside = (event: PointerEvent) => {
       if (!event.composedPath().includes(wrapper)) requestClose('outside');
@@ -65,6 +88,10 @@ export function Popover({
     document.addEventListener('pointerdown', dismissOutside, true);
     return () => {
       document.removeEventListener('pointerdown', dismissOutside, true);
+      panel.removeEventListener('focusout', handleFocusOut);
+      observer.disconnect();
+      if (recoveryFrame !== undefined) view?.cancelAnimationFrame(recoveryFrame);
+      unregisterEscape();
       const active = document.activeElement;
       unmountFloating();
       if (closeReason.current !== 'outside' && closeReason.current !== 'focus-out'
@@ -78,12 +105,7 @@ export function Popover({
     <div
       ref={wrapperRef}
       className="yyp-popover-anchor"
-      onKeyDown={event => {
-        if (open && event.key === 'Escape' && !event.defaultPrevented) {
-          event.preventDefault();
-          requestClose('escape');
-        }
-      }}
+      onFocus={() => { closeReason.current = null; }}
       onBlur={event => {
         if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)
             && closeReason.current !== 'outside') {

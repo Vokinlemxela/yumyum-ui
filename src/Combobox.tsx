@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { registerEscapeLayer } from './escapeLayers.js';
 import { ensureStyles } from './ensurePrimitivesStyles.js';
 import { mountFloating } from './floating.js';
 
@@ -32,6 +33,7 @@ export function Combobox({
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLDivElement>(null);
+  const lastCommittedValue = useRef(value);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeValue, setActiveValue] = useState<string | null>(null);
@@ -44,22 +46,39 @@ export function Combobox({
   const activeIndex = active ? matches.indexOf(active) : -1;
   const selected = options.find(option => option.value === value);
 
+  const close = useCallback(() => {
+    setOpen(false);
+    setQuery('');
+    setActiveValue(null);
+  }, []);
+
   useEffect(ensureStyles, []);
+
+  useEffect(() => {
+    if (lastCommittedValue.current !== value) {
+      lastCommittedValue.current = value;
+      setQuery('');
+      setActiveValue(showing && selected && !selected.disabled ? value : null);
+    } else if (activeValue !== null && !active) {
+      setActiveValue(null);
+    }
+  }, [active, activeValue, selected, showing, value]);
 
   useEffect(() => {
     const input = inputRef.current;
     const popup = popupRef.current;
     if (!showing || !input || !popup) return;
-    return mountFloating(input, popup, 'start', { matchWidth: true, gap: 4 });
-  }, [showing]);
+    const unmountFloating = mountFloating(input, popup, 'start', { matchWidth: true, gap: 4 });
+    const unregisterEscape = registerEscapeLayer(popup, close);
+    return () => {
+      unregisterEscape();
+      unmountFloating();
+    };
+  }, [showing, close]);
 
   useEffect(() => {
-    if (disabled) {
-      setOpen(false);
-      setQuery('');
-      setActiveValue(null);
-    }
-  }, [disabled]);
+    if (disabled) close();
+  }, [disabled, close]);
 
   useEffect(() => {
     const item = activeRef.current;
@@ -71,12 +90,6 @@ export function Combobox({
     else if (itemRect.bottom > popupRect.bottom) popup.scrollTop += itemRect.bottom - popupRect.bottom;
   }, [showing, activeIndex]);
 
-  function close() {
-    setOpen(false);
-    setQuery('');
-    setActiveValue(null);
-  }
-
   function choose(option: ComboboxOption) {
     if (option.disabled) return;
     onChange(option.value);
@@ -85,9 +98,9 @@ export function Combobox({
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Escape' && showing) {
-      event.preventDefault();
-      event.stopPropagation();
+    if (event.key === 'Tab' && showing) {
+      // Hide before the browser moves focus so the native popover cannot restore it.
+      popupRef.current?.hidePopover?.();
       close();
     } else if (event.key === 'Enter' && showing) {
       event.preventDefault();
@@ -125,7 +138,14 @@ export function Combobox({
         value={showing ? query : selected?.label ?? ''}
         onClick={() => { if (!showing) setOpen(true); }}
         onFocus={event => event.currentTarget.select()}
-        onBlur={close}
+        onBlur={event => {
+          const input = event.currentTarget;
+          if (!showing) return;
+          // Let native focus finish moving before hiding a manual popover.
+          input.ownerDocument.defaultView?.requestAnimationFrame(() => {
+            if (input.isConnected && input.ownerDocument.activeElement !== input) close();
+          });
+        }}
         onKeyDown={handleKeyDown}
         onChange={event => {
           setQuery(event.currentTarget.value);
@@ -133,7 +153,7 @@ export function Combobox({
           setOpen(true);
         }}
       />
-      <div ref={popupRef} className="yyp-floating yyp-combobox-popup" hidden={!showing}>
+      <div ref={popupRef} className="yyp-floating yyp-combobox-popup" tabIndex={-1} hidden={!showing}>
         <div id={listId} role="listbox" aria-label={label}>
           {showing && matches.map((option, index) => (
             <div

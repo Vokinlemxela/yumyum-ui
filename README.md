@@ -373,7 +373,8 @@ component uses the browser's Popover API when available.
 Wrap an existing button by passing the supplied `ref` and `aria-describedby`
 to it. Keep its accessible name and action on the button. `describedBy` can
 preserve its previous description IDs. Hover or focus shows the tooltip.
-Escape dismisses it while focus stays on the button.
+Escape dismisses it while focus stays on the button. A tooltip opened by
+focus also dismisses when focus moves away or the trigger becomes disabled.
 
 ```tsx
 <Tooltip text="Save a JPEG snapshot">
@@ -383,7 +384,8 @@ Escape dismisses it while focus stays on the button.
 
 `Input` and `Button` forward `ref` to the native element in React 18 and 19.
 `Dialog` accepts `titleAction` alongside its heading, before the close button.
-The heading alone supplies the dialog's accessible name.
+The heading alone supplies the dialog's accessible name. Pass `false` or
+`null` to omit the action slot.
 
 ### `Tabs` and `SegmentedControl`
 
@@ -402,7 +404,10 @@ provided by `trigger` to its button. `align` accepts `start`, `center` and
 `end`. Focus starts at `initialFocusRef` or the panel's first tab stop.
 Escape, a pointer press outside and focus leaving the popup request closure
 with reasons `escape`, `outside` and `focus-out`. The trigger reports
-`trigger` and Escape restores focus to it.
+`trigger` and Escape restores focus to it. If a focused control is removed
+or disabled and the browser drops focus, the open panel moves focus to its
+first available control or to the panel itself. In a dialog with an open
+Popover and Combobox, Escape closes one layer at a time.
 
 ```tsx
 <Popover open={open} onOpenChange={setOpen} label="Filters"
@@ -419,7 +424,10 @@ and `disabled`. Typing searches the label, value and keywords with
 case-insensitive matching. Pass `locale` for locale-specific casing,
 `placeholder` and `emptyText` for localized copy. Arrow keys navigate
 results with focus in the field. Enter commits the active option and
-Escape restores the committed value.
+Escape restores the committed value. Tab closes the list and continues to the
+next focus stop. A removed or disabled active option loses its highlight.
+Changing `value` clears the draft search and makes the new enabled choice
+active if the list is open.
 
 ```tsx
 <Combobox label="Device" value={device} onChange={setDevice}

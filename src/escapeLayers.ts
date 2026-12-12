@@ -1,0 +1,48 @@
+interface Layer {
+  element: HTMLElement;
+  dismiss?: () => void;
+}
+
+interface Registry {
+  layers: Layer[];
+  onKeyDown: (event: KeyboardEvent) => void;
+}
+
+const registries = new WeakMap<Document, Registry>();
+
+// A document can host several React roots. Escape belongs to the last visible
+// popup inside the active modal, including when the focused control was removed.
+export function registerEscapeLayer(element: HTMLElement, dismiss?: () => void): () => void {
+  const document = element.ownerDocument;
+  let registry = registries.get(document);
+  if (!registry) {
+    const layers: Layer[] = [];
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+      const newestFirst = [...layers].reverse();
+      const modal = newestFirst.find(layer => !layer.dismiss && layer.element.isConnected
+        && layer.element.hasAttribute('open'))?.element;
+      const top = newestFirst.find(layer => layer.dismiss && layer.element.isConnected
+        && !layer.element.closest('[hidden], dialog:not([open])')
+        && (!modal || modal.contains(layer.element))
+        && (!layer.element.hasAttribute('popover') || layer.element.matches(':popover-open')));
+      if (!top?.dismiss) return;
+      event.preventDefault();
+      top.dismiss();
+    };
+    registry = { layers, onKeyDown };
+    registries.set(document, registry);
+    document.addEventListener('keydown', onKeyDown);
+  }
+
+  const { layers, onKeyDown } = registry;
+  const layer = { element, dismiss };
+  layers.push(layer);
+  return () => {
+    layers.splice(layers.indexOf(layer), 1);
+    if (!layers.length) {
+      document.removeEventListener('keydown', onKeyDown);
+      registries.delete(document);
+    }
+  };
+}

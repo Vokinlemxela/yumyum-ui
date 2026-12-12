@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { tabbable } from 'tabbable';
 import { ensureStyles } from './ensurePrimitivesStyles.js';
+import { registerEscapeLayer } from './escapeLayers.js';
 
 export type DialogCloseReason = 'escape' | 'backdrop' | 'close-button';
 
@@ -40,6 +41,7 @@ export function Dialog({
   const descriptionId = description ? `${titleId}-description` : undefined;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const hasTitleAction = React.Children.toArray(titleAction).some(action => action !== '');
   const pointerStartedOnBackdrop = useRef(false);
 
   useEffect(ensureStyles, []);
@@ -51,6 +53,7 @@ export function Dialog({
     const document = dialog.ownerDocument;
     const opener = document.activeElement as HTMLElement | null;
     dialog.showModal();
+    const unregisterEscape = registerEscapeLayer(dialog);
 
     const initial = initialFocusRef?.current;
     if (initial && dialog.contains(initial)) initial.focus();
@@ -59,6 +62,7 @@ export function Dialog({
     }
 
     return () => {
+      unregisterEscape();
       pointerStartedOnBackdrop.current = false;
       const wasFocused = dialog.contains(document.activeElement);
       dialog.close();
@@ -126,7 +130,7 @@ export function Dialog({
       <div className="yyp-dialog-content">
         <header className="yyp-dialog-header">
           <h2 ref={titleRef} id={titleId} tabIndex={-1}>{title}</h2>
-          {titleAction != null && <span className="yyp-dialog-title-action">{titleAction}</span>}
+          {hasTitleAction && <span className="yyp-dialog-title-action">{titleAction}</span>}
           <button
             type="button"
             className="yyp-btn yyp-btn-ghost yyp-dialog-close"

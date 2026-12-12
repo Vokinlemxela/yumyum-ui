@@ -175,3 +175,13 @@ it('renders an interactive title action in header order without including it in 
   expect(heading.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+
+it('omits the title action slot for an empty conditional action and renders zero', () => {
+  const props = { open: true, title: 'Protect archive', onClose: () => {} };
+  const { rerender } = render(<Dialog {...props} titleAction={false} />);
+  const dialog = screen.getByRole('dialog', { name: 'Protect archive' });
+  expect(dialog.querySelector('.yyp-dialog-title-action')).toBeNull();
+
+  rerender(<Dialog {...props} titleAction={0} />);
+  expect(dialog.querySelector('.yyp-dialog-title-action')?.textContent).toBe('0');
+});
