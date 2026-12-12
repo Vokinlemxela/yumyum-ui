@@ -8,7 +8,7 @@
 - **Entry points and pre-hydration styles.** The root continues to expose the public API. Use `/primitives` for shared controls, `/player` for the player view and `/primitives/styles` for server-rendered styles. Spinner supports size, color and an accessible label.
 - **Player adapter support.** The quality menu uses adapter IDs and labels, keeps Auto available and supports adapters without quality control. The view releases and replaces its handle when the adapter changes. A hidden player tile does not start canvas capture for PiP.
 - **Forms and contextual help.** Field connects native controls to a visible label, hint and error. Dialog and HelpTooltip support settings forms and contextual help.
-- **Candidate 2.3.0.** Input and Button expose DOM refs, Dialog accepts a heading action, and Tooltip describes existing controls. Tabs, SegmentedControl, Popover and Combobox cover navigation, settings choices, compact panels and searchable lists. The candidate includes keyboard and focus handling across nested layers.
+- **Version 2.3.0.** Input and Button expose DOM refs, Dialog accepts a heading action, and Tooltip describes existing controls. Tabs, SegmentedControl, Popover and Combobox cover navigation, settings choices, compact panels and searchable lists. Escape closes one layer at a time and restores focus in nested panels.
 
 The [original audit and acceptance plan](https://github.com/Vokinlemxela/yumyum-ui/blob/1c1bd0d/ROADMAP.md) records the starting point for the first three items.
 

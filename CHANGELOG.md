@@ -1,6 +1,6 @@
 # История изменений @yumyum-player/ui
 
-## 2.3.0 — кандидат от 12 декабря 2026
+## 2.3.0 — 12 декабря 2026
 
 - `Button` и `Input` передают `ref` нативному элементу в React 18 и 19. `Dialog.titleAction` размещает действие рядом с заголовком и сохраняет доступное имя диалога.
 - Добавлены `Tooltip`, `Tabs`, `SegmentedControl`, `Popover` и `Combobox` в корневую точку входа и `@yumyum-player/ui/primitives`.
