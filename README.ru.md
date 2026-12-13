@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Примитивы** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`. Темизируются через CSS-переменные; стили
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`, `FileInput`, `FilterChip`, `ContextMenu`, `Notice`. Темизируются через CSS-переменные; стили
   **вставляются сами** (не нужно импортировать CSS или настраивать сборщик).
 - **`<YumYumPlayerView>`** — полный хром плеера (таймлайн-скраббер, громкость,
   скорость, автоплей/повтор, Picture-in-Picture, fullscreen, хоткеи),
@@ -171,6 +171,18 @@ import { primitivesCss, primitivesStyleId } from '@yumyum-player/ui/primitives/s
 | `--yyp-radius-xs` / `--yyp-radius-sm` | `2px` / `5px` | углы бейджа / контролов |
 | `--yyp-control-h-sm` / `--yyp-control-h` / `--yyp-control-h-lg` | `28px` / `32px` / `36px` | высоты контролов (sm / md / lg) |
 | `--yyp-transition-fast` / `--yyp-transition-normal` | `.12s` / `.2s` | переходы ховера / состояний |
+| `--yyp-font-family`, `--yyp-control-font-size` | моноширинный / 12px | шрифт общих контролов |
+| `--yyp-button-font-size`, `--yyp-button-weight` | 10px / 700 | типографика кнопок |
+| `--yyp-button-case`, `--yyp-button-tracking` | uppercase / .06em | регистр и межбуквенный интервал |
+| `--yyp-button-active-transform` | scale(.95) | обратная связь при нажатии |
+| `--yyp-focus-ring` | тень с цветом акцента | `box-shadow` фокуса |
+| `--yyp-control-hover-bg`, `--yyp-disabled-opacity` | фон темы / .5 | наведение и отключённое состояние |
+| `--yyp-check-size`, `--yyp-row-min-h` | 14px / 36px | размер нативного флажка и высота строки |
+| `--yyp-row-hover-bg`, `--yyp-row-active-bg`, `--yyp-row-active-border` | фон/акцент темы | состояния выбираемой строки |
+
+Для квадратного действия задайте `Button iconOnly` с локализованным
+доступным именем. Сторона равна высоте выбранного `size`. Существующий
+класс `icon` также поддерживается.
 
 Хром `<YumYumPlayerView>` темизируется **отдельно** — пропом `accentColor` (он
 вставляет свой `yyv-*`-стиль); токены `--yyp-*` стилизуют примитивы.
@@ -243,6 +255,11 @@ import { primitivesCss, primitivesStyleId } from '@yumyum-player/ui/primitives/s
 <Checkbox checked={on} onChange={(e) => setOn(e.target.checked)} />
 ```
 
+Ссылка `ref` указывает на нативный элемент. Передайте
+`indeterminate={some}` для управляемого частичного выбора. Состав
+группы определяет приложение. Space переключает флажок нативно. Без этого
+свойства допускается ручное управление через DOM.
+
 ### `Toggle`
 
 Управляемый переключатель (`role="switch"`).
@@ -309,6 +326,45 @@ import { Field, Input } from '@yumyum-player/ui/primitives';
   {(props) => <Input {...props} type="email" value={email} onChange={onEmailChange} />}
 </Field>
 ```
+
+### `FileInput`
+
+Оформленное нативное поле выбора файла. Свяжите видимую подпись через
+`Field` или `<label htmlFor>`. Поддерживаются `accept`, `required`,
+`disabled`, `multiple`, отправка формы и управление клавиатурой.
+В `onChange` читайте `event.currentTarget.files`. `ref` указывает на
+нативный элемент, `className` применяется к обёртке.
+
+```tsx
+<Field label="Резервная копия" description="Файл JSON">
+  {control => <FileInput {...control} name="backup" accept=".json" required
+    chooseLabel="Выбрать файл" replaceLabel="Заменить файл" emptyText="Файл не выбран"
+    resetKey={resetCount} allowReselect onChange={event => setBackup(event.currentTarget.files?.[0] ?? null)} />}
+</Field>
+```
+
+Изменение `resetKey` очищает поле и сохраняет его DOM-элемент и фокус.
+В том же действии сбрасывайте копию файла в состоянии приложения.
+Нативный сброс формы также очищает поле. `allowReselect` позволяет повторно
+выбрать тот же файл в браузерах с событием отмены. Отмена сохраняет прежний
+файл, а `onCancel` получает нативное событие. `accept` задаёт подсказку
+диалогу выбора. Проверка файла остаётся в приложении.
+
+### `FilterChip` и выбираемые строки
+
+Используйте `<FilterChip label={filterName} removeLabel={removeFilterName}
+onRemove={removeFilter} />` для снимаемого фильтра. В `removeLabel` передайте
+локализованное действие и название фильтра. При удалении элемента с фокусом
+переведите его на соседний фильтр или кнопку открытия фильтров. Для сброса
+подходит `Button variant="ghost" size="sm"`, для строки события —
+`Button variant="row" active={selected}`. Содержимое строки задаёт приложение.
+
+### `Notice`
+
+Доступны `variant="info"`, `"success"`, `"warning"` и `"error"`. У ошибки
+роль `alert`, у остальных сообщений — `status`. Если нужен другой
+приоритет объявления, передайте `role`. Необязательная иконка `icon`
+декоративная. Очередь, таймеры и скрытие сообщений остаются в приложении.
 
 ### `Dialog`
 
@@ -414,6 +470,31 @@ Dialog, Popover и Combobox каждое нажатие Escape закрывае�
   <Input aria-label="Фильтр по имени" />
 </Popover>
 ```
+
+### `ContextMenu`
+
+Передайте доступный для фокуса `anchorRef` и точку окна `{ x, y }` в
+`position`. В `onClose` сбросьте `position` в `null`. Приложение задаёт
+точку по правому клику или открывает меню клавишей Context Menu либо
+Shift+F10. При открытии с клавиатуры берите точку из размеров элемента.
+В модальном диалоге размещайте меню внутри этого диалога.
+
+```tsx
+<ContextMenu anchorRef={anchorRef} position={point} label="Действия с диапазоном"
+  onClose={() => setPoint(null)}
+  items={[
+    { id: 'protect', label: 'Защитить интервал', onSelect: selectRange },
+    { id: 'export', label: 'Экспорт', disabled: !canExport, onSelect: exportRange },
+  ]} />
+```
+
+Меню фокусирует первую команду. Стрелки, Home, End и первая буква команды
+перемещают фокус. Недоступную команду можно сфокусировать, её действие
+заблокировано. Escape и выбор команды возвращают фокус на исходный
+элемент. В `onSelect` приложение может перевести фокус на результат.
+Tab продолжает навигацию от исходного элемента. Клик или переход фокуса
+наружу сохраняет новую цель фокуса. В браузерах с Popover API меню
+отображается за пределами обрезающего контейнера.
 
 ### `Combobox`
 
@@ -542,14 +623,15 @@ interface PlayerHandle {
 
 ```ts
 // Компоненты
-Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
-Tabs, SegmentedControl, Popover, Combobox, YumYumPlayerView
+Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, FileInput, FilterChip, Notice, Dialog, HelpTooltip, Tooltip,
+Tabs, SegmentedControl, Popover, Combobox, ContextMenu, YumYumPlayerView
 
 // Типы
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
-SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
+SelectProps, TextAreaProps, FieldProps, FieldControlProps, FileInputProps, FilterChipProps, NoticeProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
 TabItem, TabsProps, SegmentedOption, SegmentedControlProps, PopoverProps,
 PopoverChangeReason, PopoverTriggerProps, ComboboxOption, ComboboxProps,
+ContextMenuProps, ContextMenuItem, ContextMenuPoint, ContextMenuCloseReason,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 

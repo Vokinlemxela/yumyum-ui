@@ -6,11 +6,11 @@ export function mountFloating(
   anchor: HTMLElement,
   panel: HTMLElement,
   align: FloatingAlignment,
-  options: { matchWidth?: boolean; gap?: number } = {},
+  options: { matchWidth?: boolean; gap?: number; point?: { x: number; y: number } } = {},
 ): () => void {
   const view = anchor.ownerDocument.defaultView;
   if (!view) return () => {};
-  const { matchWidth = false, gap = 0 } = options;
+  const { matchWidth = false, gap = 0, point } = options;
   const viewport = view.visualViewport;
 
   // A native popover escapes clipping ancestors and stays inside a modal's top layer.
@@ -24,7 +24,8 @@ export function mountFloating(
     const top = (viewport?.offsetTop ?? 0) + VIEWPORT_MARGIN;
     const width = Math.max(0, (viewport?.width ?? view.document.documentElement.clientWidth) - 2 * VIEWPORT_MARGIN);
     const height = Math.max(0, (viewport?.height ?? view.document.documentElement.clientHeight) - 2 * VIEWPORT_MARGIN);
-    const rect = anchor.getBoundingClientRect();
+    const rect = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y, width: 0 }
+      : anchor.getBoundingClientRect();
 
     panel.style.setProperty('--yyp-floating-width', `${width}px`);
     if (matchWidth) panel.style.minWidth = `${Math.min(width, rect.width)}px`;

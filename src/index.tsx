@@ -1,7 +1,7 @@
 "use client";
 
 export {
-  Badge, Button, Checkbox, Combobox, Dialog, Field, HelpTooltip, Input, Popover,
+  Badge, Button, Checkbox, Combobox, ContextMenu, Dialog, Field, FileInput, FilterChip, HelpTooltip, Input, Notice, Popover,
   SegmentedControl, Select, Slider, Spinner, Tabs, TextArea, Toggle, Tooltip,
 } from './primitives.js';
 export type {
@@ -10,12 +10,19 @@ export type {
   CheckboxProps,
   ComboboxOption,
   ComboboxProps,
+  ContextMenuCloseReason,
+  ContextMenuItem,
+  ContextMenuPoint,
+  ContextMenuProps,
   DialogCloseReason,
   DialogProps,
   FieldControlProps,
   FieldProps,
+  FileInputProps,
+  FilterChipProps,
   HelpTooltipProps,
   InputProps,
+  NoticeProps,
   PopoverChangeReason,
   PopoverProps,
   PopoverTriggerProps,

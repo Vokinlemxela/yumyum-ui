@@ -17,19 +17,7 @@ export function registerEscapeLayer(element: HTMLElement, dismiss?: () => void):
   let registry = registries.get(document);
   if (!registry) {
     const layers: Layer[] = [];
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
-      const newestFirst = [...layers].reverse();
-      const modal = newestFirst.find(layer => !layer.dismiss && layer.element.isConnected
-        && layer.element.hasAttribute('open'))?.element;
-      const top = newestFirst.find(layer => layer.dismiss && layer.element.isConnected
-        && !layer.element.closest('[hidden], dialog:not([open])')
-        && (!modal || modal.contains(layer.element))
-        && (!layer.element.hasAttribute('popover') || layer.element.matches(':popover-open')));
-      if (!top?.dismiss) return;
-      event.preventDefault();
-      top.dismiss();
-    };
+    const onKeyDown = (event: KeyboardEvent) => { dismissEscapeLayer(document, event); };
     registry = { layers, onKeyDown };
     registries.set(document, registry);
     document.addEventListener('keydown', onKeyDown);
@@ -45,4 +33,19 @@ export function registerEscapeLayer(element: HTMLElement, dismiss?: () => void):
       registries.delete(document);
     }
   };
+}
+
+export function dismissEscapeLayer(document: Document, event: KeyboardEvent): boolean {
+  if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return false;
+  const newestFirst = [...(registries.get(document)?.layers ?? [])].reverse();
+  const modal = newestFirst.find(layer => !layer.dismiss && layer.element.isConnected
+    && layer.element.hasAttribute('open'))?.element;
+  const top = newestFirst.find(layer => layer.dismiss && layer.element.isConnected
+    && !layer.element.closest('[hidden], dialog:not([open])')
+    && (!modal || modal.contains(layer.element))
+    && (!layer.element.hasAttribute('popover') || layer.element.matches(':popover-open')));
+  if (!top?.dismiss) return false;
+  event.preventDefault();
+  top.dismiss();
+  return true;
 }

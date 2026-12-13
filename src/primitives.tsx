@@ -1,7 +1,8 @@
 "use client";
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useImperativeHandle, useRef } from 'react';
 
 import { ensureStyles } from './ensurePrimitivesStyles.js';
+import { useControlLayoutEffect } from './useControlLayoutEffect.js';
 
 export { Dialog } from './Dialog.js';
 export type { DialogCloseReason, DialogProps } from './Dialog.js';
@@ -15,6 +16,10 @@ export { Popover } from './Popover.js';
 export type { PopoverChangeReason, PopoverProps, PopoverTriggerProps } from './Popover.js';
 export { Combobox } from './Combobox.js';
 export type { ComboboxOption, ComboboxProps } from './Combobox.js';
+export { FileInput } from './FileInput.js';
+export type { FileInputProps } from './FileInput.js';
+export { ContextMenu } from './ContextMenu.js';
+export type { ContextMenuCloseReason, ContextMenuItem, ContextMenuPoint, ContextMenuProps } from './ContextMenu.js';
 
 // ==================== PREMIUM BADGE ====================
 export interface BadgeProps {
@@ -38,7 +43,9 @@ export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral' }) => {
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
   /** primary/danger также можно задать через className (обратная совместимость). */
-  variant?: 'default' | 'ghost' | 'primary' | 'danger';
+  variant?: 'default' | 'ghost' | 'primary' | 'danger' | 'row';
+  /** Square control for an icon with an accessible name. */
+  iconOnly?: boolean;
   size?: 'sm' | 'md' | 'lg';
   /** Показать спиннер и заблокировать кнопку. */
   loading?: boolean;
@@ -50,6 +57,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   variant = 'default',
   size = 'md',
   loading = false,
+  iconOnly = false,
   className = '',
   disabled,
   ...props
@@ -62,13 +70,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   if (variant === 'ghost') variantClass = 'yyp-btn-ghost';
   else if (variant === 'primary') variantClass = 'primary';
   else if (variant === 'danger') variantClass = 'danger';
+  else if (variant === 'row') variantClass = 'yyp-btn-row';
   else variantClass = active ? 'yyp-btn-active' : 'yyp-btn-default';
   const sizeClass = size === 'sm' ? 'yyp-btn-sm' : size === 'lg' ? 'yyp-btn-lg' : '';
 
   return (
     <button
       ref={ref}
-      className={`yyp-btn ${variantClass} ${sizeClass} ${loading ? 'yyp-btn-loading' : ''} ${className}`}
+      className={`yyp-btn ${variantClass} ${sizeClass} ${iconOnly ? 'yyp-btn-icon' : ''} ${loading ? 'yyp-btn-loading' : ''} ${className}`}
       aria-pressed={active}
       aria-busy={loading || undefined}
       disabled={disabled || loading}
@@ -260,24 +269,70 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
 });
 
 // ==================== CHECKBOX PRIMITIVE ====================
-export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {}
+export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+  indeterminate?: boolean;
+}
 
-export const Checkbox: React.FC<CheckboxProps> = ({ className = '', ...props }) => {
-  useEffect(() => {
-    ensureStyles();
-  }, []);
+export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox({
+  indeterminate, className = '', onChange, 'aria-checked': ariaChecked, ...props
+}, ref) {
+  const input = useRef<HTMLInputElement>(null);
+  const controlledBefore = useRef(false);
+  useImperativeHandle(ref, () => input.current!, []);
+  useEffect(ensureStyles, []);
+  useControlLayoutEffect(() => {
+    if (controlledBefore.current || indeterminate !== undefined) {
+      input.current!.indeterminate = indeterminate ?? false;
+    }
+    controlledBefore.current = indeterminate !== undefined;
+  }, [indeterminate]);
 
-  return <input type="checkbox" className={`yyp-check ${className}`} {...props} />;
-};
+  return <input {...props} ref={input} type="checkbox" className={`yyp-check ${className}`}
+    aria-checked={indeterminate ? 'mixed' : ariaChecked}
+    onChange={event => {
+      // Native activation clears the mixed state before Change fires.
+      if (indeterminate !== undefined) event.currentTarget.indeterminate = indeterminate;
+      onChange?.(event);
+    }} />;
+});
+
+export interface FilterChipProps extends Pick<ButtonProps, 'disabled' | 'className'> {
+  label: string;
+  removeLabel: string;
+  onRemove: React.MouseEventHandler<HTMLButtonElement>;
+}
+
+export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(function FilterChip({
+  label, removeLabel, onRemove, disabled, className = '',
+}, ref) {
+  return <Button ref={ref} type="button" size="sm" className={`yyp-filter-chip ${className}`}
+    title={label} aria-label={removeLabel} disabled={disabled} onClick={onRemove}>
+    <span className="yyp-filter-chip-label">{label}</span><span aria-hidden="true">×</span>
+  </Button>;
+});
+
+export interface NoticeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'role'> {
+  variant?: 'info' | 'success' | 'warning' | 'error';
+  role?: 'status' | 'alert';
+  icon?: React.ReactNode;
+}
+
+export function Notice({
+  variant = 'info', role = variant === 'error' ? 'alert' : 'status',
+  icon, className = '', children, ...props
+}: NoticeProps) {
+  useEffect(ensureStyles, []);
+  return <div {...props} role={role} className={`yyp-notice yyp-notice-${variant} ${className}`}>
+    {icon != null && <span className="yyp-notice-icon" aria-hidden="true">{icon}</span>}
+    <div className="yyp-notice-content">{children}</div>
+  </div>;
+}
 
 // ==================== TOGGLE (SWITCH) PRIMITIVE ====================
-export interface ToggleProps {
+export interface ToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'aria-checked' | 'children' | 'onChange' | 'onClick' | 'role' | 'type'> {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  disabled?: boolean;
-  className?: string;
-  'aria-label'?: string;
-  id?: string;
 }
 
 export const Toggle: React.FC<ToggleProps> = ({ checked, onChange, disabled, className = '', ...rest }) => {

@@ -13,7 +13,7 @@ npm install @yumyum-player/ui
 ```
 
 - **Primitives** — `Badge`, `Button`, `Slider`, `Spinner`, `Input`, `Checkbox`,
-  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`. Themeable via CSS variables; styles are
+  `Toggle`, `Select`, `TextArea`, `Field`, `Dialog`, `HelpTooltip`, `Tooltip`, `Tabs`, `SegmentedControl`, `Popover`, `Combobox`, `FileInput`, `FilterChip`, `ContextMenu`, `Notice`. Themeable via CSS variables; styles are
   **auto-injected** (no CSS import, no bundler config).
 - **`<YumYumPlayerView>`** — full player chrome (timeline scrubber, volume,
   playback speed, autoplay/loop, Picture-in-Picture, fullscreen, hotkeys),
@@ -174,6 +174,18 @@ scoped ancestor) to map the library onto your own theme.
 | `--yyp-radius-xs` / `--yyp-radius-sm` | `2px` / `5px` | badge / control corners |
 | `--yyp-control-h-sm` / `--yyp-control-h` / `--yyp-control-h-lg` | `28px` / `32px` / `36px` | control heights (sm / md / lg) |
 | `--yyp-transition-fast` / `--yyp-transition-normal` | `.12s` / `.2s` | hover / state transitions |
+| `--yyp-font-family`, `--yyp-control-font-size` | monospace / 12px | type for shared controls |
+| `--yyp-button-font-size`, `--yyp-button-weight` | 10px / 700 | button typography |
+| `--yyp-button-case`, `--yyp-button-tracking` | uppercase / .06em | text transform and tracking |
+| `--yyp-button-active-transform` | scale(.95) | button feedback on press |
+| `--yyp-focus-ring` | accent shadow | focus box-shadow |
+| `--yyp-control-hover-bg`, `--yyp-disabled-opacity` | themed surface / .5 | shared hover and disabled states |
+| `--yyp-check-size`, `--yyp-row-min-h` | 14px / 36px | native check controls and full-width row size |
+| `--yyp-row-hover-bg`, `--yyp-row-active-bg`, `--yyp-row-active-border` | themed surface/accent | selectable row states |
+
+Use `Button iconOnly` with a localized accessible name for square actions.
+Its side matches the configured height for the chosen `size`. The existing
+`icon` class remains supported.
 
 The `<YumYumPlayerView>` chrome is themed separately via its **`accentColor`**
 prop (it injects its own `yyv-*` stylesheet); the `--yyp-*` tokens style the
@@ -247,6 +259,10 @@ Extends `React.InputHTMLAttributes<HTMLInputElement>` (without `type`).
 <Checkbox checked={on} onChange={(e) => setOn(e.target.checked)} />
 ```
 
+The ref points to the native input. Pass `indeterminate={some}` for a
+controlled mixed state and keep group membership in the host. Space toggles
+the checkbox natively. Omitting the prop allows imperative use.
+
 ### `Toggle`
 
 Controlled switch (`role="switch"`).
@@ -313,6 +329,45 @@ import { Field, Input } from '@yumyum-player/ui/primitives';
   {(props) => <Input {...props} type="email" value={email} onChange={onEmailChange} />}
 </Field>
 ```
+
+### `FileInput`
+
+A styled native file input. Give it a visible label through `Field` or
+`<label htmlFor>`. It supports native `accept`, `required`, `disabled`,
+`multiple`, form submission and keyboard activation. In `onChange`, read
+`event.currentTarget.files`. The ref points to the native input. `className`
+styles the wrapper.
+
+```tsx
+<Field label="Backup" description="JSON file">
+  {control => <FileInput {...control} name="backup" accept=".json" required
+    chooseLabel="Choose file" replaceLabel="Replace file" emptyText="No file selected"
+    resetKey={resetCount} allowReselect onChange={event => setBackup(event.currentTarget.files?.[0] ?? null)} />}
+</Field>
+```
+
+Increment `resetKey` to clear the field without remounting it. Reset any
+mirrored application state in the same action. Native form reset clears the
+field as well. `allowReselect` enables a fresh selection of the same file on
+browsers exposing native cancellation. Cancellation preserves the previous
+selection and can be observed through `onCancel`. Browsers determine which
+files to offer through `accept`. Validate the file in the host before using it.
+
+### `FilterChip` and selectable rows
+
+Use `<FilterChip label={filterName} removeLabel={removeFilterName}
+onRemove={removeFilter} />` for a removable filter. Give `removeLabel` a
+localized action and the filter name. Move focus to the next filter or the
+filter trigger when deleting the focused chip. Use `Button` with
+`variant="ghost" size="sm"` for a reset action and `variant="row"` with
+`active={selected}` for an event row. The host renders the row contents.
+
+### `Notice`
+
+Use `variant="info"`, `"success"`, `"warning"` or `"error"`. The error variant
+defaults to `role="alert"`; the others default to `role="status"`. Set `role`
+explicitly when the message needs a different announcement priority. An
+optional `icon` is decorative. Queueing, dismissal and timeouts belong to the host.
 
 ### `Dialog`
 
@@ -415,6 +470,30 @@ Popover and Combobox, Escape closes one layer at a time.
   <Input aria-label="Filter by name" />
 </Popover>
 ```
+
+### `ContextMenu`
+
+Use a focusable `anchorRef` to return focus and a viewport point `{ x, y }`
+to show the menu. Set `position` to `null` in `onClose`. The host supplies
+the point for a right click or a keyboard invocation (Context Menu or
+Shift+F10). For a keyboard opening, use a point in the anchor's bounding box.
+Render the menu inside its owning dialog when used in a modal.
+
+```tsx
+<ContextMenu anchorRef={anchorRef} position={point} label="Range actions"
+  onClose={() => setPoint(null)}
+  items={[
+    { id: 'protect', label: 'Protect range', onSelect: selectRange },
+    { id: 'export', label: 'Export', disabled: !canExport, onSelect: exportRange },
+  ]} />
+```
+
+The menu focuses the first command. Arrow keys, Home, End and typing a first
+letter navigate commands. Disabled commands can receive focus and cannot run.
+Escape and activation return focus to the anchor. On activation the application
+can move focus to the outcome in `onSelect`. Tab leaves the menu and continues
+from the anchor. Outside interaction preserves the new focus target. The menu
+uses the browser's Popover API where available to escape clipping.
 
 ### `Combobox`
 
@@ -544,14 +623,15 @@ The package ships ESM. In Node 18, use `import` or dynamic `import()`. A CommonJ
 
 ```ts
 // Components
-Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, Dialog, HelpTooltip, Tooltip,
-Tabs, SegmentedControl, Popover, Combobox, YumYumPlayerView
+Badge, Button, Slider, Spinner, Input, Checkbox, Toggle, Select, TextArea, Field, FileInput, FilterChip, Notice, Dialog, HelpTooltip, Tooltip,
+Tabs, SegmentedControl, Popover, Combobox, ContextMenu, YumYumPlayerView
 
 // Types
 BadgeProps, ButtonProps, SliderProps, SpinnerProps, InputProps, CheckboxProps, ToggleProps,
-SelectProps, TextAreaProps, FieldProps, FieldControlProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
+SelectProps, TextAreaProps, FieldProps, FieldControlProps, FileInputProps, FilterChipProps, NoticeProps, DialogProps, DialogCloseReason, HelpTooltipProps, TooltipProps, TooltipTriggerProps,
 TabItem, TabsProps, SegmentedOption, SegmentedControlProps, PopoverProps,
 PopoverChangeReason, PopoverTriggerProps, ComboboxOption, ComboboxProps,
+ContextMenuProps, ContextMenuItem, ContextMenuPoint, ContextMenuCloseReason,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 
