@@ -635,6 +635,44 @@ ContextMenuProps, ContextMenuItem, ContextMenuPoint, ContextMenuCloseReason,
 YumYumPlayerViewProps, PlayerHandle, PlayerControlKey
 ```
 
+## Компоненты для сайта
+
+Демонстрационная форма и статическая страница используют публичные импорты.
+[Как запустить демонстрацию](./examples/landing/README.md)
+
+| API | Применение |
+| --- | --- |
+| `LinkButton href`, `useButtonClassName` | Нативная ссылка или ссылка роутера. `wrap` даёт кнопке расти по высоте, `fullWidth` занимает доступную ширину. |
+| `NumberField` | Строковый черновик. `onChange(value, 'input' \| 'step')` различает ручной ввод и кнопки. `onCommit` вызывается при уходе фокуса из счётчика. Границы ограничивают шаг. Валидацию ручного ввода и нормализацию при завершении задаёт приложение. `labelAction` добавляет отдельное действие возле подписи. |
+| `Card`, `Button variant="card"`, `LinkButton variant="card"`, `CardRadio` | Статичная поверхность, действие, переход и нативный вариант формы. Радиокарточка поддерживает `name`, `required`, `checked` и `defaultChecked`. |
+| `Disclosure` | Нативное раскрытие с `defaultOpen`, `onOpenChange` и вариантами `border` и `divider`. Содержимое сохраняется при закрытии. |
+| `CopyButton` | `text`, локальные `successMessage` и `errorMessage`, `feedbackDuration` в мс. В `onCopyError` можно открыть поле с выделенным текстом. На иконке задайте доступное имя. |
+| `Tabs`, `SegmentedControl` | `choicesClassName` оформляет группу вариантов, `className` элемента меняет отдельный вариант. |
+| `Dialog variant="media"` | Ширина до 1440 px, внутренняя прокрутка и закреплённая шапка. `--yyp-dialog-width` и `--yyp-dialog-padding` позволяют настроить размеры. |
+| `Slider` | `--yyp-slider-hit-height` задаёт область управления, `--yyp-slider-track-height` — толщину линии. Через `aria-valuetext` можно озвучить время. |
+| `Badge`, `Toggle` | Токены `--yyp-badge-font-size`, `--yyp-badge-weight`, `--yyp-badge-case`, `--yyp-badge-tracking`, `--yyp-badge-color`, `--yyp-badge-bg`, `--yyp-badge-border` и размеры `--yyp-toggle-width`, `--yyp-toggle-height`. |
+| `Select`, `TextArea` | `ref` указывает на нативное поле. Select использует системную стрелку в режиме принудительных цветов. |
+
+Оформляйте публичную тему на контейнере сайта. Пример задаёт минимальную
+высоту кнопки с `wrap` и высоту обычных полей. Плотная тема без переопределений
+сохраняет прежние размеры.
+
+```css
+.site-controls {
+  --yyp-control-h: 44px;
+  --yyp-button-font-size: .875rem;
+  --yyp-control-font-size: 1rem;
+  --yyp-button-case: none;
+  --yyp-slider-hit-height: 36px;
+  --yyp-slider-track-height: 4px;
+}
+```
+
+В формах у вспомогательных кнопок явно задавайте `type="button"`, а у
+отправляющих — `type="submit"`. Для обязательного согласия используйте
+`Checkbox required`. Обычная подпись переключателя через `label htmlFor`
+уже активирует `Toggle`. Второй обработчик на обёртке не требуется.
+
 ## Разработка и выпуск библиотеки
 
 [История изменений](./CHANGELOG.md)

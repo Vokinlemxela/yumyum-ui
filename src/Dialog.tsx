@@ -15,6 +15,7 @@ export interface DialogProps {
   description?: string;
   children: React.ReactNode;
   className?: string;
+  variant?: 'default' | 'media';
   closeLabel?: string;
   closeOnBackdrop?: boolean;
   /** Blocks dismissal initiated by the built-in controls. The host can still set open to false. */
@@ -31,6 +32,7 @@ export function Dialog({
   description,
   children,
   className = '',
+  variant = 'default',
   closeLabel = 'Close',
   closeOnBackdrop = true,
   dismissDisabled = false,
@@ -106,7 +108,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
-      className={`yyp-dialog ${className}`}
+      className={`yyp-dialog ${variant === 'media' ? 'yyp-dialog-media' : ''} ${className}`}
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}

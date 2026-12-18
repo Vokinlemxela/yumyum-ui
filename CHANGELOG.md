@@ -1,5 +1,12 @@
 # История изменений @yumyum-player/ui
 
+## 2.5.0 — кандидат от 18 декабря 2026
+
+- Добавлены `LinkButton` и `useButtonClassName`, растущие кнопки `wrap` и режим полной ширины.
+- Добавлены `NumberField`, `Card`, `CardRadio`, `Disclosure` и `CopyButton`.
+- Для сайта расширены Badge, Field, Select, TextArea, Toggle, Slider, Tabs, SegmentedControl и Dialog. Плотные размеры по умолчанию сохранены.
+- Добавлена демонстрация формы, навигации, раскрытия, поиска, копирования и медиапросмотра.
+
 ## 2.4.0 — 13 декабря 2026
 
 - `Checkbox` принимает `indeterminate` и передаёт `ref` нативному флажку. `Toggle` принимает нативные атрибуты доступности кнопки.

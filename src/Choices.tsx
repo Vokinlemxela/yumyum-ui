@@ -7,6 +7,7 @@ export interface SegmentedOption {
   value: string;
   label: ReactNode;
   disabled?: boolean;
+  className?: string;
 }
 
 export interface SegmentedControlProps {
@@ -15,6 +16,7 @@ export interface SegmentedControlProps {
   onChange: (value: string) => void;
   options: readonly SegmentedOption[];
   className?: string;
+  choicesClassName?: string;
 }
 
 export interface TabItem extends SegmentedOption {
@@ -25,7 +27,7 @@ export interface TabsProps extends Omit<SegmentedControlProps, 'options'> {
   items: readonly TabItem[];
 }
 
-function ChoiceRow({ label, value, onChange, options, className = '', tabsId }: SegmentedControlProps & {
+function ChoiceRow({ label, value, onChange, options, className = '', choicesClassName = '', tabsId }: SegmentedControlProps & {
   tabsId?: string;
 }) {
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -54,7 +56,7 @@ function ChoiceRow({ label, value, onChange, options, className = '', tabsId }: 
   };
 
   return (
-    <div className={`yyp-choice-row ${className}`} role={tabsId ? 'tablist' : 'radiogroup'} aria-label={label}>
+    <div className={`yyp-choice-row ${className} ${choicesClassName}`} role={tabsId ? 'tablist' : 'radiogroup'} aria-label={label}>
       {options.map((option, index) => {
         const selected = option.value === value && !option.disabled;
         return (
@@ -66,7 +68,7 @@ function ChoiceRow({ label, value, onChange, options, className = '', tabsId }: 
             }}
             id={tabsId && `${tabsId}-tab-${index}`}
             type="button"
-            className="yyp-btn yyp-btn-ghost yyp-choice"
+            className={`yyp-btn yyp-btn-ghost yyp-choice ${option.className ?? ''}`}
             data-selected={selected}
             role={tabsId ? 'tab' : 'radio'}
             aria-selected={tabsId ? selected : undefined}

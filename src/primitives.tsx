@@ -2,8 +2,17 @@
 import React, { useEffect, useId, useImperativeHandle, useRef } from 'react';
 
 import { ensureStyles } from './ensurePrimitivesStyles.js';
+import { Button, type ButtonProps } from './Button.js';
 import { useControlLayoutEffect } from './useControlLayoutEffect.js';
 
+export { Button, LinkButton, useButtonClassName } from './Button.js';
+export type { ButtonAppearance, ButtonProps, LinkButtonProps } from './Button.js';
+export { Card, CardRadio } from './Card.js';
+export type { CardProps, CardRadioProps } from './Card.js';
+export { Disclosure } from './Disclosure.js';
+export type { DisclosureProps } from './Disclosure.js';
+export { CopyButton } from './CopyButton.js';
+export type { CopyButtonProps } from './CopyButton.js';
 export { Dialog } from './Dialog.js';
 export type { DialogCloseReason, DialogProps } from './Dialog.js';
 export { HelpTooltip } from './HelpTooltip.js';
@@ -22,75 +31,25 @@ export { ContextMenu } from './ContextMenu.js';
 export type { ContextMenuCloseReason, ContextMenuItem, ContextMenuPoint, ContextMenuProps } from './ContextMenu.js';
 
 // ==================== PREMIUM BADGE ====================
-export interface BadgeProps {
+export interface BadgeProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   label: string;
   variant?: 'primary' | 'warning' | 'danger' | 'info' | 'neutral' | 'rec';
 }
 
-export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral' }) => {
+export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral', className = '', ...props }) => {
   useEffect(() => {
     ensureStyles();
   }, []);
 
   return (
-    <span className={`yyp-badge yyp-badge-${variant}`}>
+    <span {...props} className={`yyp-badge yyp-badge-${variant} ${className}`}>
       {label}
     </span>
   );
 };
 
-// ==================== BRUTALIST BUTTON ====================
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  active?: boolean;
-  /** primary/danger также можно задать через className (обратная совместимость). */
-  variant?: 'default' | 'ghost' | 'primary' | 'danger' | 'row';
-  /** Square control for an icon with an accessible name. */
-  iconOnly?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  /** Показать спиннер и заблокировать кнопку. */
-  loading?: boolean;
-}
-
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button({
-  children,
-  active,
-  variant = 'default',
-  size = 'md',
-  loading = false,
-  iconOnly = false,
-  className = '',
-  disabled,
-  ...props
-}, ref) {
-  useEffect(() => {
-    ensureStyles();
-  }, []);
-
-  let variantClass: string;
-  if (variant === 'ghost') variantClass = 'yyp-btn-ghost';
-  else if (variant === 'primary') variantClass = 'primary';
-  else if (variant === 'danger') variantClass = 'danger';
-  else if (variant === 'row') variantClass = 'yyp-btn-row';
-  else variantClass = active ? 'yyp-btn-active' : 'yyp-btn-default';
-  const sizeClass = size === 'sm' ? 'yyp-btn-sm' : size === 'lg' ? 'yyp-btn-lg' : '';
-
-  return (
-    <button
-      ref={ref}
-      className={`yyp-btn ${variantClass} ${sizeClass} ${iconOnly ? 'yyp-btn-icon' : ''} ${loading ? 'yyp-btn-loading' : ''} ${className}`}
-      aria-pressed={active}
-      aria-busy={loading || undefined}
-      disabled={disabled || loading}
-      {...props}
-    >
-      {loading && <span className="yyp-btn-spin" aria-hidden="true" />}
-      {children}
-    </button>
-  );
-});
-
 // ==================== SLIDER (VOLUME / TIMELINE) ====================
-export interface SliderProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby'> {
+export interface SliderProps extends Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby' | 'aria-valuetext'> {
   value: number;
   onChange: (value: number) => void;
   /** Диапазон значения. По умолчанию 0..100 (обратная совместимость). */
@@ -112,6 +71,7 @@ export const Slider: React.FC<SliderProps> = ({
   className = '',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-valuetext': ariaValueText,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -183,6 +143,7 @@ export const Slider: React.FC<SliderProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
+      onLostPointerCapture={() => { isDragging.current = false; }}
       onKeyDown={handleKeyDown}
       tabIndex={disabled ? -1 : 0}
       role="slider"
@@ -191,6 +152,7 @@ export const Slider: React.FC<SliderProps> = ({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
+      aria-valuetext={ariaValueText}
       aria-disabled={disabled || undefined}
       className={`yyp-slider ${disabled ? 'yyp-slider-disabled' : ''} ${className}`}
     >
@@ -358,36 +320,38 @@ export const Toggle: React.FC<ToggleProps> = ({ checked, onChange, disabled, cla
 // ==================== SELECT PRIMITIVE ====================
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {}
 
-export const Select: React.FC<SelectProps> = ({ children, className = '', ...props }) => {
+export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function Select({ children, className = '', ...props }, ref) {
   useEffect(() => {
     ensureStyles();
   }, []);
 
   return (
     <select
+      ref={ref}
       className={`yyp-select ${className}`}
       {...props}
     >
       {children}
     </select>
   );
-};
+});
 
 // ==================== TEXTAREA PRIMITIVE ====================
 export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
-export const TextArea: React.FC<TextAreaProps> = ({ className = '', ...props }) => {
+export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea({ className = '', ...props }, ref) {
   useEffect(() => {
     ensureStyles();
   }, []);
 
   return (
     <textarea
+      ref={ref}
       className={`yyp-input resize-none ${className}`}
       {...props}
     />
   );
-};
+});
 
 export interface FieldControlProps {
   id: string;
@@ -398,6 +362,7 @@ export interface FieldControlProps {
 export interface FieldProps {
   id?: string;
   label: React.ReactNode;
+  labelAction?: React.ReactNode;
   description?: React.ReactNode;
   error?: React.ReactNode;
   className?: string;
@@ -409,12 +374,13 @@ function hasFieldMessage(message: React.ReactNode): boolean {
   return message != null && typeof message !== 'boolean' && message !== '';
 }
 
-export function Field({ id, label, description, error, className = '', children }: FieldProps) {
+export function Field({ id, label, labelAction, description, error, className = '', children }: FieldProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const descriptionId = hasFieldMessage(description) ? `${controlId}-description` : undefined;
   const errorId = hasFieldMessage(error) ? `${controlId}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(' ');
+  const labelElement = <label className="yyp-field-label" htmlFor={controlId}>{label}</label>;
 
   useEffect(() => {
     ensureStyles();
@@ -422,7 +388,9 @@ export function Field({ id, label, description, error, className = '', children 
 
   return (
     <div className={`yyp-field ${className}`}>
-      <label className="yyp-field-label" htmlFor={controlId}>{label}</label>
+      {hasFieldMessage(labelAction)
+        ? <div className="yyp-field-heading">{labelElement}{labelAction}</div>
+        : labelElement}
       {children({
         id: controlId,
         'aria-describedby': describedBy || undefined,
@@ -433,3 +401,61 @@ export function Field({ id, label, description, error, className = '', children 
     </div>
   );
 }
+
+
+export interface NumberFieldProps extends Omit<InputProps,
+  'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'error' | 'children'> {
+  label: React.ReactNode;
+  labelAction?: React.ReactNode;
+  description?: React.ReactNode;
+  error?: React.ReactNode;
+  value: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  decrementLabel: string;
+  incrementLabel: string;
+  onChange: (value: string, reason: 'input' | 'step') => void;
+  onCommit?: (value: string) => void;
+}
+
+function parseNumberDraft(value: string) {
+  if (!/^[+-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)$/.test(value.trim())) return undefined;
+  const parsed = Number(value.replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField({
+  label, labelAction, description, error, id, value, min, max, step = 1,
+  decrementLabel, incrementLabel, onChange, onCommit, onKeyDown, className, disabled,
+  inputMode = step % 1 === 0 ? 'numeric' : 'decimal', ...props
+}, ref) {
+  const current = parseNumberDraft(value);
+  const cannotDecrease = disabled || (current !== undefined && min !== undefined && current <= min);
+  const cannotIncrease = disabled || (current !== undefined && max !== undefined && current >= max);
+  const changeBy = (direction: -1 | 1) => {
+    const next = Number(((current ?? 0) + direction * step).toPrecision(15));
+    onChange(String(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next))), 'step');
+  };
+  return <Field id={id} label={label} labelAction={labelAction} description={description} error={error} className={className}>
+    {control => <div className="yyp-number-field" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onCommit?.(value);
+    }}>
+      <Button type="button" variant="ghost" aria-label={decrementLabel} disabled={cannotDecrease} onClick={() => changeBy(-1)}>−</Button>
+      <Input {...props} {...control} type="text" ref={ref} value={value} disabled={disabled} inputMode={inputMode}
+        aria-invalid={control['aria-invalid'] ?? props['aria-invalid']}
+        aria-describedby={[control['aria-describedby'], props['aria-describedby']].filter(Boolean).join(' ') || undefined}
+        onKeyDown={event => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          if (event.key === 'ArrowUp' ? !cannotIncrease : !cannotDecrease) {
+            changeBy(event.key === 'ArrowUp' ? 1 : -1);
+          }
+        }}
+        onChange={event => onChange(event.currentTarget.value, 'input')} />
+      <Button type="button" variant="ghost" aria-label={incrementLabel} disabled={cannotIncrease} onClick={() => changeBy(1)}>+</Button>
+    </div>}
+  </Field>;
+});
