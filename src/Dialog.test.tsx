@@ -89,6 +89,11 @@ it('ignores built-in dismiss actions while locked but lets the host close after 
   const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Device discovery' });
   const close = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Close discovery' });
   expect(close.disabled).toBe(true);
+  expect(dialog.getAttribute('closedby')).toBe('none');
+  const scan = within(dialog).getByRole('button', { name: 'Scan' });
+  for (let i = 0; i < 5; i++) {
+    expect(fireEvent.keyDown(scan, { key: 'Escape' })).toBe(false);
+  }
   fireEvent.click(close);
   fireEvent(dialog, new Event('cancel', { cancelable: true }));
   fireEvent.pointerDown(dialog, { button: 0 });
@@ -96,6 +101,9 @@ it('ignores built-in dismiss actions while locked but lets the host close after 
   expect(onClose).not.toHaveBeenCalled();
   expect(dialog.open).toBe(true);
 
+  rerender(view(true, false));
+  expect(dialog.hasAttribute('closedby')).toBe(false);
+  expect(fireEvent.keyDown(scan, { key: 'Escape' })).toBe(true);
   rerender(view(false, true));
   expect(dialog.open).toBe(false);
   expect(onClose).not.toHaveBeenCalled();

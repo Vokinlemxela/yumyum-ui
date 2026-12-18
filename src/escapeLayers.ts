@@ -44,8 +44,10 @@ export function dismissEscapeLayer(document: Document, event: KeyboardEvent): bo
     && !layer.element.closest('[hidden], dialog:not([open])')
     && (!modal || modal.contains(layer.element))
     && (!layer.element.hasAttribute('popover') || layer.element.matches(':popover-open')));
-  if (!top?.dismiss) return false;
+  // Repeated Escape may trigger a non-cancelable native close. Guard browsers
+  // without closedby support while still letting a nested popup dismiss first.
+  if (!top?.dismiss && modal?.getAttribute('closedby') !== 'none') return false;
   event.preventDefault();
-  top.dismiss();
+  top?.dismiss?.();
   return true;
 }

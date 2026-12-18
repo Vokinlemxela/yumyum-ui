@@ -1,7 +1,7 @@
 {
   "name": "@yumyum-player/ui",
-  "version": "2.5.0",
-  "description": "General-purpose React design-system primitives (buttons, sliders, badges, spinner) plus YumYumPlayerView \u2014 reusable, framework-agnostic video-player chrome.",
+  "version": "2.5.1",
+  "description": "General-purpose React design-system primitives (buttons, sliders, badges, spinner) plus YumYumPlayerView — reusable, framework-agnostic video-player chrome.",
   "author": "Vokinlemxela",
   "license": "MIT",
   "type": "module",

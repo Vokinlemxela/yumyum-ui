@@ -109,6 +109,7 @@ export function Dialog({
     <dialog
       ref={dialogRef}
       className={`yyp-dialog ${variant === 'media' ? 'yyp-dialog-media' : ''} ${className}`}
+      closedby={dismissDisabled ? 'none' : undefined}
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
